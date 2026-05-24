@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biology Flashcards</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-primary: #faf8f5;
+            --bg-secondary: #fff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666;
+            --accent: #c44536;
+            --accent-light: #e8866b;
+            --border: #e0ddd8;
+            --shadow: rgba(0, 0, 0, 0.08);
+            --card-bg: #fff;
+        }
+        
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: linear-gradient(135deg, #faf8f5 0%, #f0ede8 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            background-attachment: fixed;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #c44536 0%, #8b3329 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            animation: fadeIn 0.6s ease-out 0.2s both;
+        }
+        
+        .btn {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            padding: 12px 24px;
+            border: 2px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-radius: 4px;
+        }
+        
+        .btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        
+        .btn-primary:hover {
+            background: #a63a2e;
+            border-color: #a63a2e;
+        }
+        
+        .filter-section {
+            margin-bottom: 20px;
+            animation: fadeIn 0.6s ease-out 0.3s both;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            animation: fadeIn 0.6s ease-out 0.4s both;
+        }
+        
+        .stat {
+            padding: 12px 20px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 4px;
+        }
+        
+        .stat strong {
+            color: var(--accent);
+            margin-right: 8px;
+        }
+        
+        .card-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+            animation: slideUp 0.6s ease-out 0.5s both;
+        }
+        
+        .flashcard {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            background: var(--card-bg);
+            border: 3px solid var(--text-primary);
+            border-radius: 8px;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 10px 40px var(--shadow);
+        }
+        
+        .card-front {
+            background: linear-gradient(135deg, #fff 0%, #fafafa 100%);
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, #c44536 0%, #a63a2e 100%);
+            color: white;
+            border-color: var(--accent);
+            transform: rotateY(180deg);
+        }
+        
+        .card-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+        
+        .card-back .card-label {
+            opacity: 0.8;
+        }
+        
+        .card-term {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+        
+        .card-category {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            padding: 6px 16px;
+            background: var(--accent);
+            color: white;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .card-definition {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            max-width: 600px;
+        }
+        
+        .navigation {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .nav-btn {
+            font-size: 1.5rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--accent-light) 100%);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+        
+        .action-btns {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .card-face {
+                padding: 30px;
+            }
+            
+            .card-term {
+                font-size: 2rem;
+            }
+            
+            .card-definition {
+                font-size: 1.1rem;
+            }
+            
+            .flashcard {
+                height: 450px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Biology Flashcards</h1>
+            <p>Master your vocabulary with confidence</p>
+        </div>
+        
+        <div class="filter-section">
+            <div class="controls">
+                <button class="btn active" onclick="filterCategory('all')">All Topics</button>
+                <button class="btn" onclick="filterCategory('respiratory')">Respiratory</button>
+                <button class="btn" onclick="filterCategory('digestive')">Digestive</button>
+                <button class="btn" onclick="filterCategory('immune')">Immune</button>
+                <button class="btn" onclick="filterCategory('genetics')">Genetics</button>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat">
+                <strong>Card:</strong> <span id="current-card">1</span> / <span id="total-cards">0</span>
+            </div>
+            <div class="stat">
+                <strong>Known:</strong> <span id="known-count">0</span>
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+        
+        <div class="card-container" onclick="flipCard()">
+            <div class="flashcard" id="flashcard">
+                <div class="card-face card-front">
+                    <div class="card-label">Term</div>
+                    <div class="card-term" id="term"></div>
+                    <div class="card-category" id="category"></div>
+                </div>
+                <div class="card-face card-back">
+                    <div class="card-label">Definition</div>
+                    <div class="card-definition" id="definition"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="navigation">
+            <button class="btn nav-btn" onclick="previousCard()">←</button>
+            <button class="btn" onclick="flipCard()">Flip Card</button>
+            <button class="btn nav-btn" onclick="nextCard()">→</button>
+        </div>
+        
+        <div class="action-btns">
+            <button class="btn" onclick="shuffleCards()">🔀 Shuffle</button>
+            <button class="btn" onclick="toggleKnown()">
+                <span id="known-btn-text">✓ Mark Known</span>
+            </button>
+            <button class="btn" onclick="resetProgress()">↺ Reset</button>
+        </div>
+    </div>
+
+    <script>
+        const flashcardsData = [
+            // RESPIRATORY SYSTEM
+            { term: "Alveoli", definition: "Tiny air sacs in the lungs where gas exchange occurs between air and blood.", category: "Respiratory" },
+            { term: "Diaphragm", definition: "The primary muscle of respiration; a dome-shaped muscle that contracts and flattens during inspiration.", category: "Respiratory" },
+            { term: "Pleural Membrane", definition: "A double-layered serous membrane (parietal and visceral) that surrounds the lungs and lines the thoracic cavity.", category: "Respiratory" },
+            { term: "Surfactant", definition: "A lipid and protein mixture that reduces surface tension in alveoli, preventing collapse during exhalation.", category: "Respiratory" },
+            { term: "Boyle's Law", definition: "The principle that pressure and volume are inversely related; as lung volume increases, pressure decreases, allowing air to flow in.", category: "Respiratory" },
+            { term: "Tidal Volume (TV)", definition: "The amount of air inhaled or exhaled during normal quiet breathing (typically ~500 mL).", category: "Respiratory" },
+            { term: "Vital Capacity (VC)", definition: "The maximum amount of air that can be exhaled after maximum inhalation.", category: "Respiratory" },
+            { term: "Spirometry", definition: "A diagnostic test that measures lung volumes and capacities using a spirometer.", category: "Respiratory" },
+            { term: "Eupnea", definition: "Normal, quiet breathing with a regular rhythm and rate.", category: "Respiratory" },
+            { term: "Dyspnea", definition: "Difficult or labored breathing; shortness of breath.", category: "Respiratory" },
+            { term: "Tachypnea", definition: "Abnormally rapid breathing rate.", category: "Respiratory" },
+            { term: "Oxyhemoglobin", definition: "Hemoglobin bound to oxygen; the form in which oxygen is transported in blood.", category: "Respiratory" },
+            { term: "Oxygen-Hemoglobin Dissociation Curve", definition: "A graph showing the relationship between partial pressure of oxygen and hemoglobin saturation; sigmoidal S-shaped curve.", category: "Respiratory" },
+            { term: "Bohr Effect", definition: "The phenomenon where increased CO2 and decreased pH cause hemoglobin to release more oxygen to tissues.", category: "Respiratory" },
+            { term: "Carbonic Anhydrase", definition: "An enzyme that catalyzes the conversion of CO2 and water to carbonic acid in red blood cells.", category: "Respiratory" },
+            { term: "Hypoxia", definition: "Inadequate oxygen supply to tissues.", category: "Respiratory" },
+            { term: "Hypercapnia", definition: "Excess carbon dioxide in the blood.", category: "Respiratory" },
+            { term: "VO2 Max", definition: "Maximum rate of oxygen consumption during exercise; a measure of aerobic fitness.", category: "Respiratory" },
+            { term: "Acclimatization", definition: "The physiological adaptation to high altitude, including increased red blood cell production.", category: "Respiratory" },
+            { term: "COPD", definition: "Chronic Obstructive Pulmonary Disease; progressive lung disease characterized by airflow limitation (includes emphysema and chronic bronchitis).", category: "Respiratory" },
+            { term: "Asthma", definition: "A chronic inflammatory disorder causing reversible airway obstruction, bronchospasm, and breathing difficulty.", category: "Respiratory" },
+            { term: "Emphysema", definition: "A COPD condition involving destruction of alveolar walls, loss of lung elasticity, and air trapping.", category: "Respiratory" },
+            { term: "Pneumonia", definition: "Inflammation and infection of the lungs causing consolidation (fluid-filled alveoli).", category: "Respiratory" },
+            { term: "Sleep Apnea", definition: "A disorder characterized by repeated breathing interruptions during sleep (obstructive or central types).", category: "Respiratory" },
+            { term: "Cystic Fibrosis", definition: "A genetic disorder (CFTR gene mutation) causing thick mucus accumulation in lungs and other organs.", category: "Respiratory" },
+            
+            // DIGESTIVE SYSTEM
+            { term: "Alimentary Canal", definition: "The continuous muscular tube from mouth to anus; also called the gastrointestinal (GI) tract.", category: "Digestive" },
+            { term: "Duodenum", definition: "The first section of the small intestine where most chemical digestion occurs.", category: "Digestive" },
+            { term: "Jejunum", definition: "The middle section of the small intestine, primary site of nutrient absorption.", category: "Digestive" },
+            { term: "Ileum", definition: "The final section of the small intestine, absorbs vitamin B12 and bile salts.", category: "Digestive" },
+            { term: "Mucosa", definition: "The innermost layer of the alimentary canal wall; contains epithelium, connective tissue, and smooth muscle.", category: "Digestive" },
+            { term: "Submucosa", definition: "The layer beneath the mucosa containing blood vessels, nerves, and glands.", category: "Digestive" },
+            { term: "Muscularis Externa", definition: "The muscular layer of the GI wall with circular and longitudinal smooth muscle for peristalsis.", category: "Digestive" },
+            { term: "Serosa", definition: "The outermost layer of the alimentary canal; the visceral peritoneum.", category: "Digestive" },
+            { term: "Villi", definition: "Fingerlike projections of the small intestine mucosa that increase surface area for absorption.", category: "Digestive" },
+            { term: "Microvilli", definition: "Microscopic projections on intestinal epithelial cells forming the brush border; further increase absorption surface.", category: "Digestive" },
+            { term: "Peristalsis", definition: "Wavelike muscular contractions that propel food through the digestive tract.", category: "Digestive" },
+            { term: "Segmentation", definition: "Localized mixing contractions in the small intestine that mix food with digestive juices.", category: "Digestive" },
+            { term: "Hydrolysis", definition: "Chemical breakdown of molecules by adding water; the basis of enzymatic digestion.", category: "Digestive" },
+            { term: "Pepsin", definition: "A stomach enzyme that digests proteins into smaller polypeptides; activated from pepsinogen by HCl.", category: "Digestive" },
+            { term: "Hydrochloric Acid (HCl)", definition: "Stomach acid that denatures proteins, activates pepsinogen, and kills bacteria.", category: "Digestive" },
+            { term: "Intrinsic Factor", definition: "A glycoprotein secreted by stomach that is necessary for vitamin B12 absorption in the ileum.", category: "Digestive" },
+            { term: "Pancreatic Amylase", definition: "An enzyme secreted by the pancreas that breaks down starch into disaccharides.", category: "Digestive" },
+            { term: "Bile", definition: "A fluid produced by the liver and stored in the gallbladder that emulsifies fats for digestion.", category: "Digestive" },
+            { term: "Emulsification", definition: "The process of breaking large fat globules into smaller droplets to increase surface area for enzyme action.", category: "Digestive" },
+            { term: "Lactase", definition: "An intestinal enzyme that breaks down lactose (milk sugar) into glucose and galactose.", category: "Digestive" },
+            { term: "Chylomicrons", definition: "Lipoprotein particles that transport absorbed dietary fats from intestine to lymph and blood.", category: "Digestive" },
+            { term: "Peptic Ulcer Disease", definition: "Erosion of the stomach or duodenal lining, often caused by Helicobacter pylori bacteria or NSAIDs.", category: "Digestive" },
+            { term: "Lactose Intolerance", definition: "Inability to digest lactose due to lactase deficiency, causing bloating and diarrhea.", category: "Digestive" },
+            { term: "Hepatitis", definition: "Inflammation of the liver, commonly caused by viruses (Hepatitis A, B, C).", category: "Digestive" },
+            { term: "Cirrhosis", definition: "Chronic liver damage causing scarring and loss of liver function.", category: "Digestive" },
+            { term: "Appendicitis", definition: "Inflammation of the appendix, requiring surgical removal if severe.", category: "Digestive" },
+            { term: "GERD", definition: "Gastroesophageal Reflux Disease; chronic acid reflux from stomach into esophagus.", category: "Digestive" },
+            
+            // IMMUNE SYSTEM
+            { term: "Lymphatic System", definition: "A network of vessels, nodes, and organs that transport lymph and play a key role in immunity.", category: "Immune" },
+            { term: "Thymus", definition: "A lymphoid organ where T lymphocytes mature and develop immunocompetence.", category: "Immune" },
+            { term: "Spleen", definition: "A lymphoid organ that filters blood, removes old red blood cells, and activates immune responses.", category: "Immune" },
+            { term: "Phagocytes", definition: "White blood cells that engulf and destroy pathogens through phagocytosis (includes macrophages and neutrophils).", category: "Immune" },
+            { term: "Macrophages", definition: "Large phagocytic cells that engulf pathogens, dead cells, and present antigens to T cells.", category: "Immune" },
+            { term: "Natural Killer (NK) Cells", definition: "Lymphocytes that destroy virus-infected cells and cancer cells without prior sensitization.", category: "Immune" },
+            { term: "Inflammation", definition: "A nonspecific defense response involving vasodilation, increased permeability, and white blood cell recruitment.", category: "Immune" },
+            { term: "Histamine", definition: "A chemical mediator released during inflammation that causes vasodilation and increased vascular permeability.", category: "Immune" },
+            { term: "Complement System", definition: "A group of plasma proteins that enhance immune responses by lysing pathogens and promoting inflammation.", category: "Immune" },
+            { term: "Interferons", definition: "Proteins released by virus-infected cells that inhibit viral replication in neighboring cells.", category: "Immune" },
+            { term: "B Lymphocytes (B Cells)", definition: "Immune cells that produce antibodies and provide humoral immunity.", category: "Immune" },
+            { term: "T Lymphocytes (T Cells)", definition: "Immune cells that mature in the thymus and provide cell-mediated immunity.", category: "Immune" },
+            { term: "Antigens", definition: "Foreign molecules (usually proteins) that trigger an immune response.", category: "Immune" },
+            { term: "Antibodies", definition: "Y-shaped proteins (immunoglobulins) produced by B cells that bind to specific antigens.", category: "Immune" },
+            { term: "Helper T Cells (CD4+)", definition: "T cells that activate B cells and cytotoxic T cells by releasing cytokines.", category: "Immune" },
+            { term: "Cytotoxic T Cells (CD8+)", definition: "T cells that directly kill virus-infected cells and cancer cells.", category: "Immune" },
+            { term: "Memory B Cells", definition: "Long-lived B cells that enable faster, stronger secondary immune responses upon reexposure to antigen.", category: "Immune" },
+            { term: "Plasma Cells", definition: "Activated B cells that secrete large amounts of antibodies.", category: "Immune" },
+            { term: "Clonal Selection", definition: "The process by which an antigen selects and activates specific lymphocytes with matching receptors.", category: "Immune" },
+            { term: "Active Immunity", definition: "Immunity developed through exposure to antigens (natural infection or vaccination).", category: "Immune" },
+            { term: "Passive Immunity", definition: "Temporary immunity acquired through transfer of antibodies (maternal antibodies or antibody injection).", category: "Immune" },
+            { term: "MHC (Major Histocompatibility Complex)", definition: "Cell surface proteins that display antigens to T cells; critical for self/non-self recognition.", category: "Immune" },
+            { term: "Anaphylaxis", definition: "A severe, life-threatening allergic reaction involving systemic histamine release and shock.", category: "Immune" },
+            { term: "HIV", definition: "Human Immunodeficiency Virus; attacks CD4+ T cells, progressively destroying the immune system.", category: "Immune" },
+            { term: "AIDS", definition: "Acquired Immunodeficiency Syndrome; late stage of HIV infection with severe immunodeficiency and opportunistic infections.", category: "Immune" },
+            { term: "Autoimmune Disease", definition: "A condition where the immune system attacks the body's own tissues (e.g., MS, rheumatoid arthritis).", category: "Immune" },
+            { term: "Multiple Sclerosis (MS)", definition: "Autoimmune disease causing demyelination of neurons in the central nervous system.", category: "Immune" },
+            { term: "Rheumatoid Arthritis", definition: "Autoimmune disease causing chronic inflammation of joints, especially the synovial membrane.", category: "Immune" },
+            { term: "Grave's Disease", definition: "Autoimmune disorder causing hyperthyroidism due to thyroid-stimulating immunoglobulins.", category: "Immune" },
+            { term: "Contact Dermatitis", definition: "A delayed hypersensitivity reaction causing skin inflammation after contact with allergen.", category: "Immune" },
+            
+            // GENETICS
+            { term: "Gene", definition: "A unit of heredity; a segment of DNA that codes for a specific protein or trait.", category: "Genetics" },
+            { term: "Allele", definition: "Alternative forms of a gene at the same locus on homologous chromosomes.", category: "Genetics" },
+            { term: "Locus", definition: "The specific physical location of a gene on a chromosome.", category: "Genetics" },
+            { term: "Dominant", definition: "An allele that is expressed in the phenotype even when only one copy is present (heterozygous).", category: "Genetics" },
+            { term: "Recessive", definition: "An allele that is only expressed in the phenotype when two copies are present (homozygous).", category: "Genetics" },
+            { term: "Homozygous", definition: "Having two identical alleles for a gene (AA or aa).", category: "Genetics" },
+            { term: "Heterozygous", definition: "Having two different alleles for a gene (Aa).", category: "Genetics" },
+            { term: "Genotype", definition: "The genetic makeup of an organism; the specific alleles present.", category: "Genetics" },
+            { term: "Phenotype", definition: "The observable physical or biochemical characteristics resulting from genotype and environment.", category: "Genetics" },
+            { term: "Law of Segregation", definition: "Mendel's principle that paired alleles separate during gamete formation, each gamete receiving one allele.", category: "Genetics" },
+            { term: "Law of Independent Assortment", definition: "Mendel's principle that genes for different traits assort independently during gamete formation.", category: "Genetics" },
+            { term: "Punnett Square", definition: "A diagram used to predict the genotypes and phenotypes of offspring from a genetic cross.", category: "Genetics" },
+            { term: "Monohybrid Cross", definition: "A genetic cross examining inheritance of one trait.", category: "Genetics" },
+            { term: "Dihybrid Cross", definition: "A genetic cross examining inheritance of two traits simultaneously.", category: "Genetics" },
+            { term: "Pedigree Analysis", definition: "A diagram showing inheritance patterns across generations to determine modes of inheritance.", category: "Genetics" },
+            { term: "Carrier", definition: "A heterozygous individual who has one recessive allele but does not express the recessive phenotype.", category: "Genetics" },
+            { term: "Sex-Linked Inheritance", definition: "Inheritance pattern for genes located on sex chromosomes (usually X-linked).", category: "Genetics" },
+            { term: "Incomplete Dominance", definition: "A pattern where heterozygotes display an intermediate phenotype (e.g., red × white = pink).", category: "Genetics" },
+            { term: "Codominance", definition: "A pattern where both alleles are fully expressed in heterozygotes (e.g., AB blood type).", category: "Genetics" },
+            { term: "Epistasis", definition: "When one gene masks or modifies the expression of another gene at a different locus.", category: "Genetics" },
+            { term: "Interphase", definition: "The period of the cell cycle between divisions; includes G1, S (DNA replication), and G2 phases.", category: "Genetics" },
+            { term: "Mitosis", definition: "Cell division producing two genetically identical diploid daughter cells for growth and repair.", category: "Genetics" },
+            { term: "Prophase", definition: "First stage of mitosis; chromatin condenses into chromosomes, nuclear envelope breaks down.", category: "Genetics" },
+            { term: "Metaphase", definition: "Stage of mitosis where chromosomes align at the cell's equator (metaphase plate).", category: "Genetics" },
+            { term: "Anaphase", definition: "Stage of mitosis where sister chromatids separate and move to opposite poles.", category: "Genetics" },
+            { term: "Telophase", definition: "Final stage of mitosis; nuclear envelopes reform, chromosomes decondense.", category: "Genetics" },
+            { term: "Cytokinesis", definition: "Division of the cytoplasm following nuclear division.", category: "Genetics" },
+            { term: "Sister Chromatids", definition: "Identical copies of a chromosome joined at the centromere after DNA replication.", category: "Genetics" },
+            { term: "Centromere", definition: "The region of a chromosome where sister chromatids attach and spindle fibers bind.", category: "Genetics" },
+            { term: "Diploid (2n)", definition: "Having two complete sets of chromosomes (one from each parent); characteristic of somatic cells.", category: "Genetics" },
+            { term: "Haploid (n)", definition: "Having one complete set of chromosomes; characteristic of gametes (sex cells).", category: "Genetics" },
+            { term: "Meiosis", definition: "Cell division producing four genetically unique haploid gametes from one diploid cell.", category: "Genetics" },
+            { term: "Synapsis", definition: "The pairing of homologous chromosomes during prophase I of meiosis.", category: "Genetics" },
+            { term: "Tetrad (Bivalent)", definition: "A pair of homologous chromosomes (4 chromatids total) formed during synapsis in meiosis.", category: "Genetics" },
+            { term: "Crossing Over", definition: "Exchange of genetic material between homologous chromosomes during meiosis, increasing variation.", category: "Genetics" },
+            { term: "Karyotype", definition: "An organized display of an individual's chromosomes arranged by size and structure.", category: "Genetics" },
+            { term: "Homologous Chromosomes", definition: "Chromosome pairs (one maternal, one paternal) with the same genes at the same loci.", category: "Genetics" },
+            { term: "Nondisjunction", definition: "Failure of chromosomes to separate properly during cell division, causing aneuploidy.", category: "Genetics" },
+            { term: "Aneuploidy", definition: "An abnormal number of chromosomes (e.g., trisomy 21 in Down syndrome).", category: "Genetics" },
+            { term: "DNA (Deoxyribonucleic Acid)", definition: "The molecule that stores genetic information; composed of nucleotides in a double helix.", category: "Genetics" },
+            { term: "Nucleotide", definition: "The building block of DNA; consists of a sugar, phosphate group, and nitrogenous base.", category: "Genetics" },
+            { term: "Purine", definition: "Double-ring nitrogenous bases: adenine (A) and guanine (G).", category: "Genetics" },
+            { term: "Pyrimidine", definition: "Single-ring nitrogenous bases: cytosine (C) and thymine (T).", category: "Genetics" },
+            { term: "Phosphodiester Bond", definition: "The covalent bond linking nucleotides in DNA, connecting the 5' phosphate of one to the 3' hydroxyl of the next.", category: "Genetics" },
+            { term: "Double Helix", definition: "The twisted ladder structure of DNA with two antiparallel strands.", category: "Genetics" },
+            { term: "Antiparallel Strands", definition: "DNA strands running in opposite directions (one 5'→3', the other 3'→5').", category: "Genetics" },
+            { term: "Complementary Base Pairing", definition: "Specific hydrogen bonding between A-T (2 bonds) and G-C (3 bonds) in DNA.", category: "Genetics" },
+            { term: "Chargaff's Rules", definition: "In DNA, the amount of adenine equals thymine, and guanine equals cytosine (A=T, G=C).", category: "Genetics" },
+            { term: "Semiconservative Replication", definition: "DNA replication where each new molecule contains one original strand and one new strand.", category: "Genetics" }
+        ];
+
+        let currentCards = [...flashcardsData];
+        let currentIndex = 0;
+        let knownCards = new Set();
+        let isFlipped = false;
+
+        function displayCard() {
+            const card = currentCards[currentIndex];
+            document.getElementById('term').textContent = card.term;
+            document.getElementById('definition').textContent = card.definition;
+            document.getElementById('category').textContent = card.category;
+            document.getElementById('current-card').textContent = currentIndex + 1;
+            document.getElementById('total-cards').textContent = currentCards.length;
+            
+            updateProgress();
+            updateKnownButton();
+            
+            // Reset flip
+            isFlipped = false;
+            document.getElementById('flashcard').classList.remove('flipped');
+        }
+
+        function flipCard() {
+            isFlipped = !isFlipped;
+            document.getElementById('flashcard').classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            currentIndex = (currentIndex + 1) % currentCards.length;
+            displayCard();
+        }
+
+        function previousCard() {
+            currentIndex = (currentIndex - 1 + currentCards.length) % currentCards.length;
+            displayCard();
+        }
+
+        function shuffleCards() {
+            for (let i = currentCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentCards[i], currentCards[j]] = [currentCards[j], currentCards[i]];
+            }
+            currentIndex = 0;
+            displayCard();
+        }
+
+        function filterCategory(category) {
+            // Update button states
+            document.querySelectorAll('.controls .btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            if (category === 'all') {
+                currentCards = [...flashcardsData];
+            } else {
+                currentCards = flashcardsData.filter(card => 
+                    card.category.toLowerCase() === category.toLowerCase()
+                );
+            }
+            currentIndex = 0;
+            displayCard();
+        }
+
+        function toggleKnown() {
+            const cardId = currentCards[currentIndex].term;
+            if (knownCards.has(cardId)) {
+                knownCards.delete(cardId);
+            } else {
+                knownCards.add(cardId);
+            }
+            updateKnownButton();
+            updateKnownCount();
+        }
+
+        function updateKnownButton() {
+            const cardId = currentCards[currentIndex].term;
+            const btn = document.getElementById('known-btn-text');
+            if (knownCards.has(cardId)) {
+                btn.textContent = '✓ Known';
+            } else {
+                btn.textContent = '✓ Mark Known';
+            }
+        }
+
+        function updateKnownCount() {
+            document.getElementById('known-count').textContent = knownCards.size;
+        }
+
+        function updateProgress() {
+            const progress = ((currentIndex + 1) / currentCards.length) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+        }
+
+        function resetProgress() {
+            knownCards.clear();
+            updateKnownCount();
+            updateKnownButton();
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextCard();
+            if (e.key === 'ArrowLeft') previousCard();
+            if (e.key === ' ') {
+                e.preventDefault();
+                flipCard();
+            }
+            if (e.key === 'k' || e.key === 'K') toggleKnown();
+        });
+
+        // Initialize
+        displayCard();
+    </script>
+</body>
+</html>
